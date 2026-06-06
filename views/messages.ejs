@@ -1,0 +1,951 @@
+<!DOCTYPE html>
+<html lang="en">
+	<head>
+		<meta charset="UTF-8" />
+		<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+		<title>Messages – EcoConnect</title>
+		<link rel="stylesheet" href="/ecoconnect.css" />
+		<link
+			href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&display=swap"
+			rel="stylesheet"
+		/>
+		<style>
+			/* ── Chat layout ── */
+			.chat-shell {
+				display: flex;
+				height: calc(100vh - 60px);
+				overflow: hidden;
+			}
+
+			/* Left panel: conversations list */
+			.chat-sidebar {
+				width: 300px;
+				flex-shrink: 0;
+				border-right: 1px solid var(--border);
+				background: #fff;
+				display: flex;
+				flex-direction: column;
+			}
+
+			.chat-sidebar-header {
+				padding: 18px 16px 12px;
+				border-bottom: 1px solid var(--border);
+			}
+
+			.chat-sidebar-title {
+				font-size: 18px;
+				font-weight: 700;
+				margin-bottom: 10px;
+			}
+
+			.chat-search {
+				position: relative;
+			}
+
+			.chat-search input {
+				width: 100%;
+				padding: 8px 12px 8px 36px;
+				background: var(--bg-page);
+				border: 1px solid var(--border);
+				border-radius: 8px;
+				font-size: 13px;
+				font-family: inherit;
+				outline: none;
+			}
+
+			.chat-search-icon {
+				position: absolute;
+				left: 10px;
+				top: 50%;
+				transform: translateY(-50%);
+				color: var(--text-muted);
+				display: flex;
+			}
+
+			.conv-list {
+				flex: 1;
+				overflow-y: auto;
+			}
+
+			.conv-section-label {
+				font-size: 11px;
+				font-weight: 700;
+				text-transform: uppercase;
+				letter-spacing: 0.06em;
+				color: var(--text-muted);
+				padding: 12px 16px 6px;
+			}
+
+			.conv-item {
+				display: flex;
+				align-items: center;
+				gap: 12px;
+				padding: 10px 16px;
+				cursor: pointer;
+				transition: background 0.15s;
+				text-decoration: none;
+				color: inherit;
+			}
+
+			.conv-item:hover {
+				background: var(--bg-page);
+			}
+			.conv-item.active {
+				background: var(--green-light);
+			}
+
+			.conv-avatar {
+				width: 42px;
+				height: 42px;
+				border-radius: 50%;
+				background: linear-gradient(
+					135deg,
+					var(--green-accent),
+					var(--green-dark)
+				);
+				display: flex;
+				align-items: center;
+				justify-content: center;
+				color: white;
+				font-weight: 700;
+				font-size: 15px;
+				flex-shrink: 0;
+				position: relative;
+			}
+
+			.conv-avatar.av-blue {
+				background: linear-gradient(135deg, #4a90d9, #1e3a8a);
+			}
+			.conv-avatar.av-yellow {
+				background: linear-gradient(135deg, #f5a623, #b45309);
+			}
+			.conv-avatar.av-teal {
+				background: linear-gradient(135deg, #14b8a6, #0f766e);
+			}
+			.conv-avatar.av-purple {
+				background: linear-gradient(135deg, #9b59b6, #4a235a);
+			}
+
+			.online-dot {
+				position: absolute;
+				bottom: 1px;
+				right: 1px;
+				width: 10px;
+				height: 10px;
+				background: #22c55e;
+				border-radius: 50%;
+				border: 2px solid #fff;
+			}
+
+			.conv-info {
+				flex: 1;
+				min-width: 0;
+			}
+			.conv-name {
+				font-weight: 600;
+				font-size: 14px;
+			}
+			.conv-preview {
+				font-size: 12px;
+				color: var(--text-muted);
+				white-space: nowrap;
+				overflow: hidden;
+				text-overflow: ellipsis;
+				margin-top: 2px;
+			}
+
+			.conv-time {
+				font-size: 11px;
+				color: var(--text-muted);
+				flex-shrink: 0;
+			}
+
+			/* ── New message button ── */
+			.new-msg-btn {
+				margin: 8px 16px 12px;
+			}
+
+			/* ── Main chat area ── */
+			.chat-main {
+				flex: 1;
+				display: flex;
+				flex-direction: column;
+				min-width: 0;
+				background: var(--bg-page);
+			}
+
+			/* Empty state */
+			.chat-empty {
+				flex: 1;
+				display: flex;
+				flex-direction: column;
+				align-items: center;
+				justify-content: center;
+				color: var(--text-muted);
+				gap: 12px;
+			}
+
+			.chat-empty svg {
+				opacity: 0.3;
+			}
+			.chat-empty h3 {
+				font-size: 18px;
+				font-weight: 700;
+				color: var(--text-secondary);
+			}
+			.chat-empty p {
+				font-size: 14px;
+			}
+
+			/* Chat header */
+			.chat-header {
+				background: #fff;
+				border-bottom: 1px solid var(--border);
+				padding: 14px 20px;
+				display: flex;
+				align-items: center;
+				gap: 12px;
+				flex-shrink: 0;
+			}
+
+			.chat-header-name {
+				font-weight: 700;
+				font-size: 16px;
+			}
+			.chat-header-status {
+				font-size: 12px;
+				color: var(--green-primary);
+				margin-top: 1px;
+			}
+
+			.chat-header-actions {
+				margin-left: auto;
+				display: flex;
+				gap: 6px;
+			}
+
+			/* Messages scroll area */
+			.chat-messages {
+				flex: 1;
+				overflow-y: auto;
+				padding: 20px;
+				display: flex;
+				flex-direction: column;
+				gap: 12px;
+			}
+
+			.msg-row {
+				display: flex;
+				gap: 10px;
+				align-items: flex-end;
+				max-width: 75%;
+			}
+
+			.msg-row.mine {
+				align-self: flex-end;
+				flex-direction: row-reverse;
+			}
+
+			.msg-avatar {
+				width: 30px;
+				height: 30px;
+				border-radius: 50%;
+				background: linear-gradient(
+					135deg,
+					var(--green-accent),
+					var(--green-dark)
+				);
+				display: flex;
+				align-items: center;
+				justify-content: center;
+				color: white;
+				font-weight: 700;
+				font-size: 11px;
+				flex-shrink: 0;
+			}
+
+			.msg-avatar.av-blue {
+				background: linear-gradient(135deg, #4a90d9, #1e3a8a);
+			}
+
+			.msg-bubble {
+				padding: 10px 14px;
+				border-radius: 18px;
+				font-size: 14px;
+				line-height: 1.5;
+				word-break: break-word;
+			}
+
+			.msg-row:not(.mine) .msg-bubble {
+				background: #fff;
+				border: 1px solid var(--border);
+				border-bottom-left-radius: 4px;
+				color: var(--text-primary);
+			}
+
+			.msg-row.mine .msg-bubble {
+				background: var(--green-primary);
+				color: white;
+				border-bottom-right-radius: 4px;
+			}
+
+			.msg-meta {
+				font-size: 11px;
+				color: var(--text-muted);
+				margin-top: 3px;
+				padding: 0 4px;
+			}
+
+			.msg-row.mine .msg-meta {
+				text-align: right;
+			}
+
+			.msg-group {
+				display: flex;
+				flex-direction: column;
+			}
+			.msg-row.mine .msg-group {
+				align-items: flex-end;
+			}
+
+			/* Date separator */
+			.date-sep {
+				display: flex;
+				align-items: center;
+				gap: 12px;
+				color: var(--text-muted);
+				font-size: 12px;
+				font-weight: 500;
+				margin: 8px 0;
+			}
+
+			.date-sep::before,
+			.date-sep::after {
+				content: "";
+				flex: 1;
+				height: 1px;
+				background: var(--border);
+			}
+
+			/* Input bar */
+			.chat-input-bar {
+				background: #fff;
+				border-top: 1px solid var(--border);
+				padding: 12px 16px;
+				display: flex;
+				align-items: flex-end;
+				gap: 10px;
+				flex-shrink: 0;
+			}
+
+			.chat-input {
+				flex: 1;
+				padding: 10px 16px;
+				border: 1.5px solid var(--border);
+				border-radius: 24px;
+				font-size: 14px;
+				font-family: inherit;
+				outline: none;
+				resize: none;
+				max-height: 120px;
+				line-height: 1.4;
+				transition: border-color 0.2s;
+			}
+
+			.chat-input:focus {
+				border-color: var(--green-primary);
+			}
+
+			.send-btn {
+				width: 42px;
+				height: 42px;
+				border-radius: 50%;
+				background: var(--green-primary);
+				border: none;
+				cursor: pointer;
+				display: flex;
+				align-items: center;
+				justify-content: center;
+				color: white;
+				flex-shrink: 0;
+				transition: background 0.15s;
+			}
+
+			.send-btn:hover {
+				background: var(--green-dark);
+			}
+			.send-btn:disabled {
+				background: var(--border);
+				cursor: not-allowed;
+			}
+
+			/* New conversation modal */
+			.modal-overlay {
+				display: none;
+				position: fixed;
+				inset: 0;
+				background: rgba(0, 0, 0, 0.4);
+				z-index: 200;
+				align-items: center;
+				justify-content: center;
+			}
+
+			.modal-overlay.open {
+				display: flex;
+			}
+
+			.modal-card {
+				background: #fff;
+				border-radius: var(--radius);
+				padding: 24px;
+				width: 360px;
+				max-width: 90vw;
+				box-shadow: 0 20px 60px rgba(0, 0, 0, 0.2);
+			}
+
+			.modal-title {
+				font-size: 18px;
+				font-weight: 700;
+				margin-bottom: 16px;
+			}
+
+			.user-pick-list {
+				max-height: 280px;
+				overflow-y: auto;
+				margin-top: 12px;
+			}
+
+			.user-pick-item {
+				display: flex;
+				align-items: center;
+				gap: 10px;
+				padding: 10px 12px;
+				border-radius: var(--radius-sm);
+				cursor: pointer;
+				transition: background 0.15s;
+				text-decoration: none;
+				color: inherit;
+			}
+
+			.user-pick-item:hover {
+				background: var(--green-light);
+			}
+			.user-pick-name {
+				font-weight: 600;
+				font-size: 14px;
+			}
+		</style>
+	</head>
+	<body>
+		<nav class="eco-nav">
+			<a href="/" class="eco-brand">
+				<div class="eco-brand-icon">
+					<svg viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg">
+						<path
+							d="M17 8C8 10 5.9 16.17 3.82 21.34L5.71 22l1-2.3A4.49 4.49 0 0 0 8 20C19 20 22 3 22 3c-1 2-8 2-8 2 1-1 4.27-2.62 5-4-.73.12-3.17.36-5 2-.27.27-.54.6-.8.96C11.62 4.62 9.95 4 8 4A4 4 0 0 0 4 8c0 1.5.5 2.5 1 3.5-.38 1.42-.63 3-.77 4.73C5.54 14 7 12 9.68 10.5 10.5 9.3 12.5 8 17 8z"
+						/>
+					</svg>
+				</div>
+				<div class="eco-brand-text">
+					<h1>EcoConnect</h1>
+					<p>Together for a Cleaner, Greener Planet</p>
+				</div>
+			</a>
+
+			<div class="eco-search">
+				<span class="eco-search-icon">
+					<svg viewBox="0 0 20 20" fill="currentColor" width="16" height="16">
+						<path
+							fill-rule="evenodd"
+							d="M8 4a4 4 0 100 8 4 4 0 000-8zM2 8a6 6 0 1110.89 3.476l4.817 4.817a1 1 0 01-1.414 1.414l-4.816-4.816A6 6 0 012 8z"
+							clip-rule="evenodd"
+						/>
+					</svg>
+				</span>
+				<input type="text" placeholder="Search topics, posts, users..." />
+			</div>
+
+			<div class="nav-actions">
+				<a href="/" class="nav-icon-btn" title="Home">
+					<svg viewBox="0 0 24 24" fill="currentColor" width="20" height="20">
+						<path d="M10 20v-6h4v6h5v-8h3L12 3 2 12h3v8z" />
+					</svg>
+				</a>
+				<a href="/messages" class="nav-icon-btn active" title="Messages">
+					<svg viewBox="0 0 24 24" fill="currentColor" width="20" height="20">
+						<path
+							d="M20 2H4c-1.1 0-2 .9-2 2v18l4-4h14c1.1 0 2-.9 2-2V4c0-1.1-.9-2-2-2z"
+						/>
+					</svg>
+				</a>
+				<div class="nav-avatar">
+					<%= user.username.charAt(0).toUpperCase() %>
+				</div>
+			</div>
+		</nav>
+
+		<div class="eco-layout" style="padding-top: 60px">
+			<div class="chat-shell" style="width: 100%">
+				<div class="chat-sidebar">
+					<div class="chat-sidebar-header">
+						<div class="chat-sidebar-title">Messages</div>
+						<div class="chat-search">
+							<span class="chat-search-icon">
+								<svg
+									viewBox="0 0 20 20"
+									fill="currentColor"
+									width="14"
+									height="14"
+								>
+									<path
+										fill-rule="evenodd"
+										d="M8 4a4 4 0 100 8 4 4 0 000-8zM2 8a6 6 0 1110.89 3.476l4.817 4.817a1 1 0 01-1.414 1.414l-4.816-4.816A6 6 0 012 8z"
+										clip-rule="evenodd"
+									/>
+								</svg>
+							</span>
+							<input
+								type="text"
+								placeholder="Search conversations..."
+								id="convSearch"
+							/>
+						</div>
+					</div>
+
+					<button
+						class="eco-btn eco-btn-primary new-msg-btn"
+						onclick="document.getElementById('newMsgModal').classList.add('open')"
+					>
+						<svg viewBox="0 0 24 24" fill="currentColor" width="16" height="16">
+							<path d="M19 13h-6v6h-2v-6H5v-2h6V5h2v6h6v2z" />
+						</svg>
+						New Message
+					</button>
+
+					<div class="conv-list" id="convList">
+						<% const avatarClasses = [ '', 'av-blue', 'av-yellow', 'av-teal', 'av-purple' ]; %> 
+						<% if (conversations.length > 0) { %>
+						<div class="conv-section-label">Recent</div>
+						<% conversations.forEach((conv, i) => { const isActive =
+						activeConversation && activeConversation.id === conv.conversationId;
+						const avClass = avatarClasses[conv.otherUserId %
+						avatarClasses.length]; const lastAt = conv.lastAt ? new
+						Date(conv.lastAt) : null; const timeStr = lastAt ? (Date.now() -
+						lastAt < 86400000 ? lastAt.toLocaleTimeString([], { hour: '2-digit',
+						minute: '2-digit' }) : lastAt.toLocaleDateString([], { month:
+						'short', day: 'numeric' })) : ''; %>
+						<a
+							href="/messages/<%= conv.otherUserId %>"
+							class="conv-item <%= isActive ? 'active' : '' %>"
+							data-name="<%= conv.otherUsername.toLowerCase() %>"
+						>
+							<div class="conv-avatar <%= avClass %>">
+								<%= conv.otherUsername.charAt(0).toUpperCase() %>
+								<span class="online-dot"></span>
+							</div>
+							<div class="conv-info">
+								<div class="conv-name"><%= conv.otherUsername %></div>
+								<div class="conv-preview">
+									<%= conv.lastMessage || 'Start a conversation' %>
+								</div>
+							</div>
+							<% if (timeStr) { %>
+							<div class="conv-time"><%= timeStr %></div>
+							<% } %>
+						</a>
+						<% }) %> <% } else { %>
+						<div
+							style="
+								padding: 24px 16px;
+								text-align: center;
+								color: var(--text-muted);
+								font-size: 13px;
+							"
+						>
+							No conversations yet.<br />Click <strong>New Message</strong> to
+							start chatting!
+						</div>
+						<% } %> <% if (allUsers.length > 0) { %>
+						<div class="conv-section-label" style="margin-top: 8px">
+							All Members
+						</div>
+
+						<% allUsers.forEach((u, i) => { const avClass = avatarClasses[u.id %
+						avatarClasses.length]; %>
+						<a
+							href="/messages/<%= u.id %>"
+							class="conv-item <%= activeConversation && activeConversation.otherUser && activeConversation.otherUser.id === u.id ? 'active' : '' %>"
+							data-name="<%= u.username.toLowerCase() %>"
+						>
+							<div class="conv-avatar <%= avClass %>">
+								<%= u.username.charAt(0).toUpperCase() %>
+							</div>
+							<div class="conv-info">
+								<div class="conv-name"><%= u.username %></div>
+								<div class="conv-preview" style="font-style: italic">
+									Tap to message
+								</div>
+							</div>
+						</a>
+						<% }) %> <% } %>
+					</div>
+				</div>
+
+				<div class="chat-main">
+					<% if (!activeConversation) { %>
+					<div class="chat-empty">
+						<svg
+							viewBox="0 0 24 24"
+							fill="none"
+							stroke="currentColor"
+							stroke-width="1"
+							width="80"
+							height="80"
+						>
+							<path
+								d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"
+							/>
+						</svg>
+						<h3>Your Messages</h3>
+						<p>Select a conversation or start a new one</p>
+						<button
+							class="eco-btn eco-btn-primary"
+							onclick="document.getElementById('newMsgModal').classList.add('open')"
+						>
+							Start a Conversation
+						</button>
+					</div>
+					<% } else { %>
+
+					<div class="chat-header">
+						<% const avClass =
+						['','av-blue','av-yellow','av-teal','av-purple'][activeConversation.otherUser.id
+						% 5] %>
+						<div
+							class="conv-avatar <%= avClass %>"
+							style="width: 40px; height: 40px; font-size: 14px"
+						>
+							<%= activeConversation.otherUser.username.charAt(0).toUpperCase()
+							%>
+							<span class="online-dot"></span>
+						</div>
+						<div>
+							<div class="chat-header-name">
+								<%= activeConversation.otherUser.username %>
+							</div>
+							<div class="chat-header-status">● Online</div>
+						</div>
+						<div class="chat-header-actions">
+							<button class="nav-icon-btn" title="Profile">
+								<svg
+									viewBox="0 0 24 24"
+									fill="none"
+									stroke="currentColor"
+									stroke-width="2"
+									width="18"
+									height="18"
+								>
+									<path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2" />
+									<circle cx="12" cy="7" r="4" />
+								</svg>
+							</button>
+						</div>
+					</div>
+
+					<div class="chat-messages" id="chatMessages">
+						<% if (messages.length === 0) { %>
+						<div
+							style="
+								text-align: center;
+								color: var(--text-muted);
+								font-size: 13px;
+								margin: auto;
+							"
+						>
+							No messages yet. Say hello! 👋
+						</div>
+						<% } %> <% let lastDate = null %> <% messages.forEach(msg => { const
+						mine = msg.senderid === user.userid; const d = new
+						Date(msg.createdAt); const dateLabel =
+						d.toLocaleDateString([],{weekday:'long',month:'long',day:'numeric'});
+						const timeLabel = d.toLocaleTimeString([],{hour:'2-digit',minute:'2-digit'}); %> 
+						<% if (dateLabel !== lastDate) { lastDate = dateLabel %>
+						<div class="date-sep"><%= dateLabel %></div>
+						<% } %>
+
+						<div
+							class="msg-row <%= mine ? 'mine' : '' %>"
+							data-msgid="<%= msg.id %>"
+						>
+							<% if (!mine) { %>
+							<div class="msg-avatar <%= avClass %>">
+								<%= msg.senderName.charAt(0).toUpperCase() %>
+							</div>
+							<% } %>
+							<div class="msg-group">
+								<div class="msg-bubble"><%= msg.body %></div>
+								<div class="msg-meta"><%= timeLabel %></div>
+							</div>
+						</div>
+
+						<% }) %>
+					</div>
+
+					<div class="chat-input-bar">
+						<button class="nav-icon-btn" title="Attach">
+							<svg
+								viewBox="0 0 24 24"
+								fill="none"
+								stroke="currentColor"
+								stroke-width="2"
+								width="20"
+								height="20"
+							>
+								<path
+									d="m21.44 11.05-9.19 9.19a6 6 0 0 1-8.49-8.49l8.57-8.57A4 4 0 1 1 18 8.84l-8.59 8.57a2 2 0 0 1-2.83-2.83l8.49-8.48"
+								/>
+							</svg>
+						</button>
+						<textarea
+							class="chat-input"
+							id="msgInput"
+							placeholder="Write a message..."
+							rows="1"
+						></textarea>
+						<button class="send-btn" id="sendBtn" title="Send">
+							<svg
+								viewBox="0 0 24 24"
+								fill="currentColor"
+								width="18"
+								height="18"
+							>
+								<path d="M2.01 21L23 12 2.01 3 2 10l15 2-15 2z" />
+							</svg>
+						</button>
+					</div>
+
+					<% } %>
+				</div>
+			</div>
+		</div>
+
+		<div class="modal-overlay" id="newMsgModal">
+			<div class="modal-card">
+				<div
+					style="
+						display: flex;
+						align-items: center;
+						justify-content: space-between;
+						margin-bottom: 4px;
+					"
+				>
+					<div class="modal-title" style="margin: 0">New Message</div>
+					<button
+						onclick="document.getElementById('newMsgModal').classList.remove('open')"
+						style="
+							background: none;
+							border: none;
+							cursor: pointer;
+							color: var(--text-muted);
+							padding: 4px;
+						"
+					>
+						<svg
+							viewBox="0 0 24 24"
+							fill="none"
+							stroke="currentColor"
+							stroke-width="2"
+							width="20"
+							height="20"
+						>
+							<path d="M18 6 6 18M6 6l12 12" />
+						</svg>
+					</button>
+				</div>
+				<p style="color: var(--text-secondary); font-size: 13px">
+					Choose someone to message
+				</p>
+				<div class="chat-search" style="margin-top: 12px">
+					<span class="chat-search-icon">
+						<svg viewBox="0 0 20 20" fill="currentColor" width="14" height="14">
+							<path
+								fill-rule="evenodd"
+								d="M8 4a4 4 0 100 8 4 4 0 000-8zM2 8a6 6 0 1110.89 3.476l4.817 4.817a1 1 0 01-1.414 1.414l-4.816-4.816A6 6 0 012 8z"
+								clip-rule="evenodd"
+							/>
+						</svg>
+					</span>
+					<input
+						type="text"
+						placeholder="Search members..."
+						id="modalSearch"
+						style="
+							width: 100%;
+							padding: 8px 12px 8px 36px;
+							background: var(--bg-page);
+							border: 1px solid var(--border);
+							border-radius: 8px;
+							font-size: 13px;
+							font-family: inherit;
+							outline: none;
+						"
+					/>
+				</div>
+				<div class="user-pick-list">
+					<% allUsers.forEach((u, i) => { const avClass =
+					['','av-blue','av-yellow','av-teal','av-purple'][u.id % 5] %>
+					<a
+						href="/messages/<%= u.id %>"
+						class="user-pick-item"
+						data-name="<%= u.username.toLowerCase() %>"
+					>
+						<div
+							class="conv-avatar <%= avClass %>"
+							style="width: 38px; height: 38px; font-size: 13px"
+						>
+							<%= u.username.charAt(0).toUpperCase() %>
+						</div>
+						<div class="user-pick-name"><%= u.username %></div>
+					</a>
+					<% }) %> <% if (allUsers.length === 0) { %>
+					<div
+						style="
+							text-align: center;
+							padding: 24px;
+							color: var(--text-muted);
+							font-size: 13px;
+						"
+					>
+						No other members yet.
+					</div>
+					<% } %>
+				</div>
+			</div>
+		</div>
+
+		<script src="/socket.io/socket.io.js"></script>
+		<script>
+			// ── Conversation search filter ──
+			document
+				.getElementById("convSearch")
+				.addEventListener("input", function () {
+					const q = this.value.toLowerCase()
+					document.querySelectorAll("#convList .conv-item").forEach((el) => {
+						el.style.display = el.dataset.name.includes(q) ? "" : "none"
+					})
+				})
+
+			// ── Modal user search ──
+			document
+				.getElementById("modalSearch")
+				.addEventListener("input", function () {
+					const q = this.value.toLowerCase()
+					document.querySelectorAll(".user-pick-item").forEach((el) => {
+						el.style.display = el.dataset.name.includes(q) ? "" : "none"
+					})
+				})
+
+			// ── Close modal on backdrop click ──
+			document
+				.getElementById("newMsgModal")
+				.addEventListener("click", function (e) {
+					if (e.target === this) this.classList.remove("open")
+				})
+
+			/* ── Backend/Frontend Sync Fix ── */
+			<% if (activeConversation) { %>
+				const CONV_ID = "<%= activeConversation.id %>"
+				const MY_USERID = <%- JSON.stringify(user.userid) %>
+				const MY_NAME = <%- JSON.stringify(user.username) %>
+				const OTHER_NAME = <%- JSON.stringify(activeConversation.otherUser.username) %>
+				const OTHER_AV = ["", "av-blue", "av-yellow", "av-teal", "av-purple"][
+					parseInt("<%= activeConversation.otherUser.id %>") % 5
+				]
+
+				const socket = io()
+				const msgInput = document.getElementById("msgInput")
+				const sendBtn = document.getElementById("sendBtn")
+				const chatMsgs = document.getElementById("chatMessages")
+
+				socket.emit("join-conversation", CONV_ID)
+
+				// Auto-scroll to bottom
+				function scrollToBottom() {
+					if (chatMsgs) {
+						chatMsgs.scrollTop = chatMsgs.scrollHeight
+					}
+				}
+				scrollToBottom()
+
+				// Auto-resize textarea
+				msgInput.addEventListener("input", function () {
+					this.style.height = "auto"
+					this.style.height = Math.min(this.scrollHeight, 120) + "px"
+				})
+
+				// Send on Enter (Shift+Enter for newline)
+				msgInput.addEventListener("keydown", function (e) {
+					if (e.key === "Enter" && !e.shiftKey) {
+						e.preventDefault()
+						sendMessage()
+					}
+				})
+
+				sendBtn.addEventListener("click", sendMessage)
+
+				function sendMessage() {
+					const body = msgInput.value.trim()
+					if (!body) return
+					socket.emit("send-message", { conversationId: CONV_ID, body })
+					msgInput.value = ""
+					msgInput.style.height = "auto"
+				}
+
+				// Format time
+				function fmtTime(iso) {
+					return new Date(iso).toLocaleTimeString([], {
+						hour: "2-digit",
+						minute: "2-digit",
+					})
+				}
+
+				// Render incoming message
+				socket.on("new-message", (msg) => {
+					const mine = msg.senderid === MY_USERID
+
+					// Remove "no messages" placeholder if present
+					const placeholder = chatMsgs.querySelector("[data-placeholder]")
+					if (placeholder) placeholder.remove()
+
+					const row = document.createElement("div")
+					row.className = `msg-row${mine ? " mine" : ""}`
+					row.dataset.msgid = msg.id
+
+					if (!mine) {
+						const av = document.createElement("div")
+						av.className = `msg-avatar ${OTHER_AV}`
+						av.textContent = OTHER_NAME.charAt(0).toUpperCase()
+						row.appendChild(av)
+					}
+
+					const group = document.createElement("div")
+					group.className = "msg-group"
+
+					const bubble = document.createElement("div")
+					bubble.className = "msg-bubble"
+					bubble.textContent = msg.body
+
+					const meta = document.createElement("div")
+					meta.className = "msg-meta"
+					meta.textContent = fmtTime(msg.createdAt)
+
+					group.appendChild(bubble)
+					group.appendChild(meta)
+					row.appendChild(group)
+					chatMsgs.appendChild(row)
+					scrollToBottom()
+				})
+			<% } %>
+		</script>
+	</body>
+</html>
