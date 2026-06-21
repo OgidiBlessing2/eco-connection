@@ -1,0 +1,216 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8"/>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>Bookmarks – EcoConnect</title>
+  <link rel="stylesheet" href="/ecoconnect.css"/>
+  <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&display=swap" rel="stylesheet"/>
+</head>
+<body>
+
+<!-- TOP NAV -->
+<nav class="eco-nav">
+  <a href="/" class="eco-brand">
+    <div class="eco-brand-icon">
+      <svg viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg"><path d="M17 8C8 10 5.9 16.17 3.82 21.34L5.71 22l1-2.3A4.49 4.49 0 0 0 8 20C19 20 22 3 22 3c-1 2-8 2-8 2 1-1 4.27-2.62 5-4-.73.12-3.17.36-5 2-.27.27-.54.6-.8.96C11.62 4.62 9.95 4 8 4A4 4 0 0 0 4 8c0 1.5.5 2.5 1 3.5-.38 1.42-.63 3-.77 4.73C5.54 14 7 12 9.68 10.5 10.5 9.3 12.5 8 17 8z"/></svg>
+    </div>
+    <div class="eco-brand-text">
+      <h1>EcoConnect</h1>
+      <p>Together for a Cleaner, Greener Planet</p>
+    </div>
+  </a>
+
+  <div class="eco-search">
+    <span class="eco-search-icon">
+      <svg viewBox="0 0 20 20" fill="currentColor" width="16" height="16"><path fill-rule="evenodd" d="M8 4a4 4 0 100 8 4 4 0 000-8zM2 8a6 6 0 1110.89 3.476l4.817 4.817a1 1 0 01-1.414 1.414l-4.816-4.816A6 6 0 012 8z" clip-rule="evenodd"/></svg>
+    </span>
+    <form action="/search" method="post">
+      <input type="text" name="search" placeholder="Search topics, posts, users..."/>
+    </form>
+  </div>
+
+  <div class="nav-actions">
+    <a href="/" class="nav-icon-btn" title="Home">
+      <svg viewBox="0 0 24 24" fill="currentColor"><path d="M10 20v-6h4v6h5v-8h3L12 3 2 12h3v8z"/></svg>
+    </a>
+    <button class="nav-icon-btn" title="Notifications">
+      <svg viewBox="0 0 24 24" fill="currentColor"><path d="M12 22c1.1 0 2-.9 2-2h-4c0 1.1.9 2 2 2zm6-6v-5c0-3.07-1.64-5.64-4.5-6.32V4c0-.83-.67-1.5-1.5-1.5s-1.5.67-1.5 1.5v.68C7.63 5.36 6 7.92 6 11v5l-2 2v1h16v-1l-2-2z"/></svg>
+    </button>
+    <a href="/messages" class="nav-icon-btn" title="Messages">
+      <svg viewBox="0 0 24 24" fill="currentColor"><path d="M20 2H4c-1.1 0-2 .9-2 2v18l4-4h14c1.1 0 2-.9 2-2V4c0-1.1-.9-2-2-2z"/></svg>
+    </a>
+    <div class="nav-avatar"><%= user ? user.username.charAt(0).toUpperCase() : 'U' %></div>
+  </div>
+</nav>
+
+<div class="eco-layout">
+  <!-- SIDEBAR -->
+  <aside class="eco-sidebar">
+    <ul class="sidebar-nav">
+      <li><a href="/">
+        <svg viewBox="0 0 24 24" fill="currentColor" width="18" height="18"><path d="M10 20v-6h4v6h5v-8h3L12 3 2 12h3v8z"/></svg>
+        Home
+      </a></li>
+      <li><a href="#">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" width="18" height="18"><circle cx="11" cy="11" r="8"/><path d="m21 21-4.35-4.35"/></svg>
+        Explore
+      </a></li>
+      <li><a href="/create-post">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" width="18" height="18"><path d="M11 4H4a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2v-7"/><path d="M18.5 2.5a2.121 2.121 0 0 1 3 3L12 15l-4 1 1-4 9.5-9.5z"/></svg>
+        Create Post
+      </a></li>
+      <li><a href="#">
+        <svg viewBox="0 0 24 24" fill="currentColor" width="18" height="18"><path d="M12 22c1.1 0 2-.9 2-2h-4c0 1.1.9 2 2 2zm6-6v-5c0-3.07-1.64-5.64-4.5-6.32V4c0-.83-.67-1.5-1.5-1.5s-1.5.67-1.5 1.5v.68C7.63 5.36 6 7.92 6 11v5l-2 2v1h16v-1l-2-2z"/></svg>
+        Notifications
+      </a></li>
+      <li><a href="/messages">
+        <svg viewBox="0 0 24 24" fill="currentColor" width="18" height="18"><path d="M20 2H4c-1.1 0-2 .9-2 2v18l4-4h14c1.1 0 2-.9 2-2V4c0-1.1-.9-2-2-2z"/></svg>
+        Messages
+      </a></li>
+      <li><a href="/profile">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" width="18" height="18"><path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/></svg>
+        Profile
+      </a></li>
+      <li><a href="/bookmarks" class="active">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" width="18" height="18"><path d="M19 21l-7-5-7 5V5a2 2 0 0 1 2-2h10a2 2 0 0 1 2 2z"/></svg>
+        Bookmarks
+      </a></li>
+      <li><a href="/trending">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" width="18" height="18"><polyline points="23 6 13.5 15.5 8.5 10.5 1 18"/><polyline points="17 6 23 6 23 12"/></svg>
+        Trending Topics
+      </a></li>
+    </ul>
+
+    <div class="sidebar-section-title">Categories</div>
+    <% [
+      {name:'Air Pollution', dot:'#E74C3C'},
+      {name:'Water Pollution', dot:'#4A90D9'},
+      {name:'Plastic Pollution', dot:'#E91E63'},
+      {name:'Climate Change', dot:'#F5A623'},
+      {name:'Waste Management', dot:'#27AE60'},
+      {name:'Biodiversity', dot:'#9B59B6'},
+      {name:'Renewable Energy', dot:'#2ECC71'}
+    ].forEach(cat => { %>
+    <div class="sidebar-category">
+      <span style="width:8px;height:8px;border-radius:50%;background:<%= cat.dot %>;flex-shrink:0;display:inline-block;"></span>
+      <%= cat.name %>
+    </div>
+    <% }) %>
+    <a href="#" class="view-all">View all</a>
+  </aside>
+
+  <!-- MAIN -->
+  <main class="eco-main">
+    <div class="dashboard-header">
+      <div>
+        <div class="dashboard-title">Community Feed</div>
+        <div class="dashboard-subtitle">Discover what others are sharing and join the discussion 🌿</div>
+      </div>
+      <a href="/create-post" class="eco-btn eco-btn-primary">
+        <svg viewBox="0 0 24 24" fill="currentColor" width="16" height="16"><path d="M19 13h-6v6h-2v-6H5v-2h6V5h2v6h6v2z"/></svg>
+        New Post
+      </a>
+    </div>
+
+    <div class="section-title">Posts from other users</div>
+
+    <% if (posts.length === 0) { %>
+      <div class="post-card">
+        <div class="empty-state">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M11 4H4a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2v-7"/><path d="M18.5 2.5a2.121 2.121 0 0 1 3 3L12 15l-4 1 1-4 9.5-9.5z"/></svg>
+          <h3>No community posts yet</h3>
+          <p>Be the first to share something meaningful with the community.</p>
+        </div>
+      </div>
+    <% } else { %>
+      <% posts.forEach((post, i) => {
+        const colors = ['tag-air','tag-water','tag-plastic','tag-climate','tag-waste'];
+        const avatarColors = ['','avatar-blue','avatar-yellow','avatar-teal',''];
+        const tags = ['Air Pollution','Water Pollution','Plastic Pollution','Climate Change','Waste Management'];
+        const tagColor = colors[i % colors.length];
+        const tag = tags[i % tags.length];
+        const avatarColor = avatarColors[i % avatarColors.length];
+        const d = new Date(post.createdDate);
+        const timeAgo = Math.floor((Date.now() - d)/3600000);
+        const timeStr = timeAgo < 1 ? 'just now' : timeAgo < 24 ? timeAgo + 'h ago' : Math.floor(timeAgo/24) + 'd ago';
+      %>
+      <div class="post-card">
+        <div class="post-card-header">
+          <div class="post-author-avatar <%= avatarColor %>"><%= post.authorName ? post.authorName.charAt(0).toUpperCase() : 'U' %></div>
+          <div class="post-author-info">
+            <div class="post-author-name"><%= post.authorName %></div>
+            <div class="post-meta">
+              <span><%= timeStr %></span>
+              <span>•</span>
+              <span class="post-tag <%= tagColor %>"><%= tag %></span>
+            </div>
+          </div>
+        </div>
+
+        <div class="post-card-body">
+          <div class="post-card-text">
+            <h3 class="post-card-title"><%= post.title %></h3>
+            <p class="post-card-excerpt"><%= post.body %></p>
+          </div>
+        </div>
+
+        <div class="post-card-footer">
+          <button class="post-action-btn liked">
+            <svg viewBox="0 0 24 24" fill="currentColor" width="16" height="16"><path d="M12 21.35l-1.45-1.32C5.4 15.36 2 12.28 2 8.5 2 5.42 4.42 3 7.5 3c1.74 0 3.41.81 4.5 2.09C13.09 3.81 14.76 3 16.5 3 19.58 3 22 5.42 22 8.5c0 3.78-3.4 6.86-8.55 11.54L12 21.35z"/></svg>
+            0
+          </button>
+          <button class="post-action-btn">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" width="16" height="16"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/></svg>
+            <%= commentsByPost[post.id] ? commentsByPost[post.id].length : 0 %>
+          </button>
+          <button class="post-action-btn">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" width="16" height="16"><circle cx="18" cy="5" r="3"/><circle cx="6" cy="12" r="3"/><circle cx="18" cy="19" r="3"/><line x1="8.59" y1="13.51" x2="15.42" y2="17.49"/><line x1="15.41" y1="6.51" x2="8.59" y2="10.49"/></svg>
+            Share
+          </button>
+          <a href="/post/<%= post.id %>" class="view-discussion">
+            View Discussion
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" width="14" height="14"><path d="M5 12h14M12 5l7 7-7 7"/></svg>
+          </a>
+        </div>
+
+        <div class="comments-section" style="padding: 16px 0 0; border-top: 1px solid var(--border); margin-top: 12px;">
+          <div class="comments-title" style="font-size: 15px;">Comments</div>
+          <% if (user) { %>
+          <form action="/post/<%= post.id %>/comment" method="POST" class="comment-input-row">
+            <div class="post-author-avatar" style="width:36px;height:36px;font-size:13px;"><%= user.username.charAt(0).toUpperCase() %></div>
+            <textarea name="body" class="comment-input" placeholder="Add your thoughts..." rows="1" required></textarea>
+            <button type="submit" class="eco-btn eco-btn-primary" style="flex-shrink:0;">Post</button>
+          </form>
+          <% } else { %>
+          <p style="color:var(--text-muted);font-size:13px;margin-bottom:20px;"><a href="/login" style="color:var(--green-primary);font-weight:600;">Log in</a> to join the discussion.</p>
+          <% } %>
+
+          <% const currentComments = commentsByPost[post.id] || []; %>
+          <% if (currentComments.length) { %>
+            <% currentComments.forEach(comment => {
+              const commentDate = new Date(comment.createdAt);
+              const commentHours = Math.floor((Date.now() - commentDate) / 3600000);
+              const commentTime = commentHours < 1 ? 'just now' : commentHours < 24 ? commentHours + 'h ago' : Math.floor(commentHours / 24) + 'd ago';
+            %>
+            <div class="comment-item">
+              <div class="post-author-avatar avatar-blue" style="width:36px;height:36px;font-size:13px;"><%= comment.authorName ? comment.authorName.charAt(0).toUpperCase() : 'U' %></div>
+              <div class="comment-content">
+                <div><span class="comment-author"><%= comment.authorName %></span><span class="comment-time"><%= commentTime %></span></div>
+                <div class="comment-text"><%= comment.body %></div>
+                <button class="comment-reply-btn" type="button">Reply &nbsp; 💚 <span class="like-count">0</span></button>
+              </div>
+            </div>
+            <% }) %>
+          <% } else { %>
+            <div class="comment-item" style="padding:16px 0; color:var(--text-muted);">No comments yet — be the first to respond.</div>
+          <% } %>
+        </div>
+      </div>
+      <% }) %>
+    <% } %>
+  </main>
+</div>
+
+</body>
+</html>

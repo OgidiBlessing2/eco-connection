@@ -34,6 +34,20 @@ const createTables = db.transaction(() => {
   `
 	).run()
 
+	db.prepare(
+		`
+    CREATE TABLE IF NOT EXISTS comments (
+      id         INTEGER PRIMARY KEY AUTOINCREMENT,
+      postid     INTEGER NOT NULL,
+      authorid   INTEGER NOT NULL,
+      body       TEXT    NOT NULL,
+      createdAt  TEXT    NOT NULL DEFAULT (datetime('now')),
+      FOREIGN KEY (postid) REFERENCES posts (id),
+      FOREIGN KEY (authorid) REFERENCES users (id)
+    )
+  `
+	).run()
+
 	// A conversation between exactly two users (store lower id first for uniqueness)
 	db.prepare(
 		`
@@ -69,6 +83,8 @@ createTables()
 const app = express()
 const server = createServer(app)
 const io = new Server(server)
+const JWT_SECRET =
+	process.env.JWTSECRET || process.env.JWT_SECRET || "eco-connection-dev-secret-change-me"
 
 app.set("view engine", "ejs")
 app.use(express.urlencoded({ extended: false }))
@@ -80,7 +96,7 @@ app.use(cookieParser())
 app.use(function (req, res, next) {
 	res.locals.errors = []
 	try {
-		req.user = jwt.verify(req.cookies.remediationWeb, process.env.JWTSECRET)
+		req.user = jwt.verify(req.cookies.remediationWeb, JWT_SECRET)
 	} catch {
 		req.user = false
 	}
@@ -156,6 +172,20 @@ function getUserConversations(userId) {
 		.all(userId, userId, userId)
 }
 
+function getPostComments(postId) {
+	return db
+		.prepare(
+			`
+    SELECT comments.*, users.username AS authorName
+    FROM comments
+    JOIN users ON comments.authorid = users.id
+    WHERE comments.postid = ?
+    ORDER BY comments.createdAt ASC
+  `
+		)
+		.all(postId)
+}
+
 // ─── ROUTES ─────────────────────────────────────────────────────>
 
 app.get("/", (req, res) => {
@@ -189,14 +219,26 @@ app.get("/trending", (req, res) => {
 	res.render("trending")
 })
 
-app.post("/search", (req, res) => {
-	const searchResult = db.prepare("SELECT * FROM users WHERE username = ?")
-	const result = searchResult.get(req.body.search)
+app.get("/bookmarks", (req, res) => {
+	const currentUserId = req.user ? req.user.userid : -1
+	const posts = db
+		.prepare(
+			`
+			SELECT posts.*, users.username AS authorName
+			FROM posts
+			JOIN users ON posts.authorid = users.id
+			WHERE posts.authorid != ?
+			ORDER BY posts.createdDate DESC
+		`
+		)
+		.all(currentUserId)
 
-	// res.render("search", {result})
-	console.log(result)
+	const commentsByPost = {}
+	posts.forEach((post) => {
+		commentsByPost[post.id] = getPostComments(post.id)
+	})
 
-
+	res.render("bookmarks", { posts, commentsByPost })
 })
 
 app.post("/delete-post/:id", mustBeLoggedIn,  (req, res) => {
@@ -244,7 +286,7 @@ app.post("/login", (req, res) => {
 			userid: currentUser.id,
 			username: currentUser.username,
 		},
-		process.env.JWTSECRET
+		JWT_SECRET
 	)
 	res.cookie("remediationWeb", token, {
 		httpOnly: true,
@@ -294,7 +336,7 @@ app.post("/register", (req, res) => {
 			userid: user.id,
 			username: user.username,
 		},
-		process.env.JWTSECRET
+		JWT_SECRET
 	)
 	res.cookie("remediationWeb", token, {
 		httpOnly: true,
@@ -348,7 +390,32 @@ app.get("/post/:id", (req, res) => {
 		)
 		.get(req.params.id)
 	if (!post) return res.redirect("/")
-	res.render("single-post", { post })
+
+	const comments = getPostComments(post.id)
+	res.render("single-post", { post, comments })
+})
+
+app.get("/post/:id/discussion", (req, res) => {
+	res.redirect(`/post/${req.params.id}`)
+})
+
+app.post("/post/:id/comment", mustBeLoggedIn, (req, res) => {
+	const post = db
+		.prepare("SELECT id FROM posts WHERE id = ?")
+		.get(req.params.id)
+	if (!post) return res.redirect("/")
+
+	const body = sanitizeHTML((req.body.body || "").trim(), {
+		allowedTags: [],
+		allowedAttributes: {},
+	})
+	if (!body) return res.redirect(`/post/${req.params.id}`)
+
+	db.prepare(
+		"INSERT INTO comments (postid, authorid, body, createdAt) VALUES (?, ?, ?, ?)"
+	).run(post.id, req.user.userid, body, new Date().toISOString())
+
+	res.redirect(`/post/${post.id}`)
 })
 
 // ─── CHAT ROUTES ───────────────────────────────────────────────────────────────
@@ -429,7 +496,7 @@ io.use((socket, next) => {
 		if (!match) return next(new Error("Unauthorized"))
 		socket.user = jwt.verify(
 			decodeURIComponent(match[1]),
-			process.env.JWTSECRET
+			JWT_SECRET
 		)
 		next()
 	} catch {
